@@ -12,7 +12,7 @@ import java.util.Set;
 
 @Slf4j
 public class WordleDictionaryLoader {
-    private static final int WORD_LENGTH = 5;
+    public static final int WORD_LENGTH = 5;
 
     public static WordleDictionary loadDictionary(String filename) throws DictionaryLoadException {
         Set<String> words = new HashSet<>();
@@ -36,7 +36,7 @@ public class WordleDictionaryLoader {
         return new WordleDictionary(words);
     }
 
-    private static String normalize(String word) {
+    public static String normalize(String word) {
         return word.toLowerCase()
                 .replace('ё', 'е')
                 .trim();

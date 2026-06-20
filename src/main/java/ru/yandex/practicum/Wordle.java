@@ -1,9 +1,12 @@
 package ru.yandex.practicum;
 
-import ch.qos.logback.classic.Logger;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.LoggerFactory;
 import ru.yandex.practicum.exceptions.DictionaryLoadException;
+import ru.yandex.practicum.exceptions.EmptyHintDictionaryException;
+import ru.yandex.practicum.exceptions.WordLengthException;
+import ru.yandex.practicum.exceptions.WordNotFoundException;
+
+import java.util.Scanner;
 
 /*
 в главном классе нам нужно:
@@ -19,8 +22,31 @@ public class Wordle {
     private static final String DICTIONARY_FILE = "words_ru.txt";
 
     public static void main(String[] args) {
-        try {
+        try (Scanner scanner = new Scanner(System.in)) {
             WordleDictionary dictionary = WordleDictionaryLoader.loadDictionary(DICTIONARY_FILE);
+            WordleGame game = new WordleGame(dictionary);
+            System.out.println("Отгадайте слово из 5 букв за 6 попыток!");
+            while (!game.isOver()) {
+                System.out.println("Осталось попыток: " + game.getSteps());
+                System.out.println("Введите слово из 5 букв:");
+                try {
+                    String word = scanner.nextLine();
+                    if (word.isBlank()) {
+                        word = game.getHint();
+                        System.out.println("Запрошена подсказка:\n" + word);
+                    }
+                    System.out.println(game.checkWord(word));
+                } catch (WordNotFoundException | WordLengthException | EmptyHintDictionaryException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+            if (game.isSuccess()) {
+                System.out.println("Поздравляем, вы выйграли! "+
+                        "Загаданное слово: \"" + game.getAnswer() + "\"");
+            } else {
+                System.out.println("Вы проиграли! "+
+                        "Загаданное слово: \"" + game.getAnswer() + "\"");
+            }
         } catch (DictionaryLoadException e) {
             throw new RuntimeException(e);
         }
