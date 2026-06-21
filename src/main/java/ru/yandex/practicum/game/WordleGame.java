@@ -1,10 +1,11 @@
-package ru.yandex.practicum;
+package ru.yandex.practicum.game;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import ru.yandex.practicum.exceptions.EmptyHintDictionaryException;
 import ru.yandex.practicum.exceptions.WordLengthException;
 import ru.yandex.practicum.exceptions.WordNotFoundException;
+import ru.yandex.practicum.server.PlayerStatistics;
 
 import java.util.*;
 
@@ -31,6 +32,7 @@ public class WordleGame {
     private final String answer;
     @Getter
     private int steps;
+    private int hintsCount = 0;
     private final WordleDictionary dictionary;
     private List<String> candidates;
     @Getter
@@ -75,7 +77,12 @@ public class WordleGame {
         }
         String word = candidates.getFirst();
         log.info("Запрошена подсказка. Подсказано слово \"{}\"", word);
+        ++hintsCount;
         return word;
+    }
+
+    public PlayerStatistics getStatistics() {
+        return new PlayerStatistics(MAX_STEPS - steps, hintsCount);
     }
 
     private String getWordMask(String word, String target) {

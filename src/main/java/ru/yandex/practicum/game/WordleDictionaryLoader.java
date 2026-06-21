@@ -1,4 +1,4 @@
-package ru.yandex.practicum;
+package ru.yandex.practicum.game;
 
 import lombok.extern.slf4j.Slf4j;
 import ru.yandex.practicum.exceptions.DictionaryLoadException;
