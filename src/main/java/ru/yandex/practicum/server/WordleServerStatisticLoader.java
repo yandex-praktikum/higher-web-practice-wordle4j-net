@@ -63,11 +63,13 @@ public class WordleServerStatisticLoader {
     }
 
     public void addPlayerStatistics(String nickname, PlayerStatistics stat) {
+        log.info("Запись статистики игрока {}", nickname);
         statistics.computeIfAbsent(nickname, k -> new ArrayList<>()).add(stat);
         save();
     }
+
+    static class StatisticsMapTypeToken extends TypeToken<Map<String, List<PlayerStatistics>>> {
+
+    }
 }
 
-class StatisticsMapTypeToken extends TypeToken<Map<String, List<PlayerStatistics>>> {
-
-}

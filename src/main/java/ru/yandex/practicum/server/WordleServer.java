@@ -1,6 +1,5 @@
 package ru.yandex.practicum.server;
 
-import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;

@@ -3,14 +3,14 @@ package ru.yandex.practicum.server;
 import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
+@Slf4j
 public class StatisticsHandler implements HttpHandler {
     private static final int STATUS_CODE_200 = 200;
     private static final int STATUS_CODE_201 = 201;
@@ -52,14 +52,41 @@ public class StatisticsHandler implements HttpHandler {
     }
 
     private void handleGetStatistics(HttpExchange exchange) throws IOException {
+        log.info("Запрос на формирование Топ-10 игроков");
         Map<String, String> params = parseQueryString(exchange);
         if (!params.containsKey(QUERY_STRING_NICKNAME)) {
             sendSimpleMessage(exchange, "Отсутствует никнейм пользователя", STATUS_CODE_400);
         }
-
+        String nickname = params.get(QUERY_STRING_NICKNAME);
+        List<Map.Entry<String, Integer>> topPlayers = statistics.getStatistics().entrySet().stream()
+                .sorted(Map.Entry.<String, List<PlayerStatistics>>comparingByValue(
+                        Comparator.comparingInt(List::size)).reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .map(e -> Map.entry(e.getKey(), e.getValue().size()))
+                .toList();
+        boolean isInTop = false;
+        List<TopPlayerView> topPlayerViewList = new ArrayList<>();
+        for (int i = 0; i < topPlayers.size(); ++i) {
+            Map.Entry<String, Integer> stat = topPlayers.get(i);
+            TopPlayerView player = new TopPlayerView(i + 1, stat.getKey(), stat.getValue());
+            if (i < TOP_COUNT) {
+                if (player.getNickname().equals(nickname)) {
+                    isInTop = true;
+                }
+                topPlayerViewList.add(player);
+            } else if (isInTop) {
+                break;
+            } else if (player.getNickname().equals(nickname)) {
+                topPlayerViewList.add(player);
+                break;
+            }
+        }
+        String response = gson.toJson(topPlayerViewList);
+        sendJson(exchange, response);
     }
 
     private void handlePostStatistics(HttpExchange exchange) throws IOException {
+        log.info("Запрос на добавление статистики");
         Map<String, String> params = parseQueryString(exchange);
         if (!params.containsKey(QUERY_STRING_NICKNAME)) {
             sendSimpleMessage(exchange, "Отсутствует никнейм пользователя", STATUS_CODE_400);
@@ -88,6 +115,11 @@ public class StatisticsHandler implements HttpHandler {
         exchange.sendResponseHeaders(statusCode, 0);
         exchange.getResponseBody().write(responseString.getBytes(StandardCharsets.UTF_8));
         exchange.close();
+    }
+
+    private void sendJson(HttpExchange exchange, String responseString) throws IOException {
+        exchange.getResponseHeaders().add("Content-Type", "application/json;charset=utf-8");
+        sendSimpleMessage(exchange, responseString, STATUS_CODE_200);
     }
 
     // Парсинг параметров строки запроса

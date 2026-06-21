@@ -50,6 +50,7 @@ public class WordleGame {
     }
 
     public String checkWord(String word) throws WordNotFoundException, WordLengthException {
+        log.info("Проверка слова \"{}\"", word);
         word = WordleDictionaryLoader.normalize(word);
         if (word.length() != WordleDictionaryLoader.WORD_LENGTH) {
             log.error("Слово должно состоять из {} букв", + WordleDictionaryLoader.WORD_LENGTH);
@@ -86,6 +87,7 @@ public class WordleGame {
     }
 
     private String getWordMask(String word, String target) {
+        log.trace("Вычисление маски слова \"{}\"", word);
         char[] wordMask = new char[word.length()];
         Map<Character, Integer> targetLetters = getWordLettersFreq(target);
         // Простановка отгаданных букв
