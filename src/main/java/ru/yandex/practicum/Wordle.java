@@ -34,7 +34,8 @@ import java.util.Scanner;
 @Slf4j
 public class Wordle {
     private static final String DICTIONARY_FILE = "words_ru.txt";
-    private static final String SERVER_URL = "http://localhost:8080/statistics";
+    public static final String SERVER_URL = "http://localhost:8080/statistics";
+    public static final String QUERY_STRING_NICKNAME = "nickname";
     private static final Gson gson = new Gson();
 
     public static void main(String[] args) {
@@ -83,12 +84,7 @@ public class Wordle {
         String json = gson.toJson(stat);
         // создаём HTTP-клиент и запрос
         try (HttpClient client = HttpClient.newHttpClient()) {
-            StringBuilder uriBuilder = new StringBuilder()
-                    .append(SERVER_URL)
-                    .append("?")
-                    .append("nickname=")
-                    .append(nickname);
-            URI url = URI.create(uriBuilder.toString());
+            URI url = URI.create(String.format("%s?%s=%s", Wordle.SERVER_URL, QUERY_STRING_NICKNAME, nickname));
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(url)
                     .POST(HttpRequest.BodyPublishers.ofString(json))
@@ -136,7 +132,7 @@ public class Wordle {
         }
     }
 
-    static class TopPlayerViewListTypeToken extends TypeToken<List<TopPlayerView>> {
+    public static class TopPlayerViewListTypeToken extends TypeToken<List<TopPlayerView>> {
 
     }
 }

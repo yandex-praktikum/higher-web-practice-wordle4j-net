@@ -23,7 +23,7 @@ import java.util.*;
  */
 @Slf4j
 public class WordleGame {
-    private static final Integer MAX_STEPS = 6;
+    public static final Integer MAX_STEPS = 6;
     private static final Character GUESSED_LETTER = '+';
     private static final Character MISSED_LETTER = '-';
     private static final Character OTHER_POSITION_LETTER = '^';

@@ -14,14 +14,14 @@ public class WordleServer {
     private final HttpServer httpServer;
     private final WordleServerStatisticLoader statistics;
 
-    public WordleServer() throws IOException {
+    public WordleServer(String statFile) throws IOException {
         httpServer = HttpServer.create(new InetSocketAddress(PORT), 0);
-        statistics = new WordleServerStatisticLoader(STAT_FILE);
+        statistics = new WordleServerStatisticLoader(statFile);
         httpServer.createContext("/statistics", new StatisticsHandler(statistics));
     }
 
     public static void main(String[] args) throws IOException {
-        WordleServer server = new WordleServer();
+        WordleServer server = new WordleServer(STAT_FILE);
         server.start();
         System.out.println("HTTP-сервер запущен на " + PORT + " порту!");
     }

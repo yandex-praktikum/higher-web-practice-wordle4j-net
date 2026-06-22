@@ -10,15 +10,16 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+import static ru.yandex.practicum.Wordle.QUERY_STRING_NICKNAME;
+
 @Slf4j
 public class StatisticsHandler implements HttpHandler {
-    private static final int STATUS_CODE_200 = 200;
-    private static final int STATUS_CODE_201 = 201;
-    private static final int STATUS_CODE_400 = 400;
-    private static final int STATUS_CODE_404 = 404;
+    static final int STATUS_CODE_200 = 200;
+    static final int STATUS_CODE_201 = 201;
+    static final int STATUS_CODE_400 = 400;
+    static final int STATUS_CODE_404 = 404;
 
-    private static final int TOP_COUNT = 10;
-    private static final String QUERY_STRING_NICKNAME = "nickname";
+    static final int TOP_COUNT = 10;
 
     enum Endpoint {
         GET_STATISTICS,
