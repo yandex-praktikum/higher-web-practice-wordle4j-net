@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 
 import java.io.*;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -84,15 +85,16 @@ public class Wordle {
             client.send(postRequest, HttpResponse.BodyHandlers.ofString());
 
             HttpRequest getRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(SERVER_URL + "/top"))
+                    .uri(URI.create(SERVER_URL + "/top?nickname="
+                            + URLEncoder.encode(nickname, StandardCharsets.UTF_8)))
                     .GET()
                     .build();
             HttpResponse<String> topResponse = client.send(getRequest, HttpResponse.BodyHandlers.ofString());
             PlayerRank[] top = gson.fromJson(topResponse.body(), PlayerRank[].class);
 
             System.out.println("Топ-10 игроков:");
-            for (int i = 0; i < top.length; i++) {
-                System.out.println((i + 1) + ". " + top[i].getNickname() + " — побед: " + top[i].getWins());
+            for (PlayerRank rank : top) {
+                System.out.println(rank.getRank() + ". " + rank.getNickname() + " — побед: " + rank.getWins());
             }
         } catch (Exception e) {
             // сетевой сбой не должен ронять игру — просто логируем и сообщаем игроку

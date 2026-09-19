@@ -52,11 +52,37 @@ public class WordleServerStatisticLoader {
     }
 
     public synchronized List<PlayerRank> getTop(int limit) {
-        List<PlayerRank> ranks = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : winsByNickname.entrySet()) {
-            ranks.add(new PlayerRank(entry.getKey(), entry.getValue()));
+        List<PlayerRank> ranked = rankAll();
+        return new ArrayList<>(ranked.subList(0, Math.min(limit, ranked.size())));
+    }
+
+    // Топ-N плюс запись самого игрока, если он в топ-N не попал
+    // тогда он добавляется дополнительной строкой со своим реальным рангом
+    public synchronized List<PlayerRank> getTopWithPlayer(int limit, String nickname) {
+        List<PlayerRank> ranked = rankAll();
+        List<PlayerRank> top = new ArrayList<>(ranked.subList(0, Math.min(limit, ranked.size())));
+
+        if (nickname != null && !nickname.isBlank()) {
+            boolean alreadyInTop = top.stream().anyMatch(p -> p.getNickname().equals(nickname));
+            if (!alreadyInTop) {
+                ranked.stream()
+                        .filter(p -> p.getNickname().equals(nickname))
+                        .findFirst()
+                        .ifPresent(top::add);
+            }
         }
-        ranks.sort((a, b) -> b.getWins() - a.getWins());
-        return ranks.subList(0, Math.min(limit, ranks.size()));
+        return top;
+    }
+
+    private List<PlayerRank> rankAll() {
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(winsByNickname.entrySet());
+        entries.sort((a, b) -> b.getValue() - a.getValue());
+
+        List<PlayerRank> ranked = new ArrayList<>();
+        for (int i = 0; i < entries.size(); i++) {
+            Map.Entry<String, Integer> entry = entries.get(i);
+            ranked.add(new PlayerRank(entry.getKey(), entry.getValue(), i + 1));
+        }
+        return ranked;
     }
 }

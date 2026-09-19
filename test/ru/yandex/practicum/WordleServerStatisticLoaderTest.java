@@ -68,4 +68,34 @@ class WordleServerStatisticLoaderTest {
         assertEquals("b", top.get(0).getNickname());
         assertEquals(5, top.get(0).getWins());
     }
+
+    @Test
+    void getTopWithPlayerAddsPlayerOutsideTopAsExtraEntry(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("stats.json");
+        WordleServerStatisticLoader loader = new WordleServerStatisticLoader(file.toString(), log);
+
+        for (int i = 0; i < 10; i++) {
+            loader.recordResult(new GameResult("лидер" + i, 4, false));
+        }
+        loader.recordResult(new GameResult("новичок", 4, false));
+
+        List<PlayerRank> topWithPlayer = loader.getTopWithPlayer(10, "новичок");
+
+        assertEquals(11, topWithPlayer.size());
+        PlayerRank last = topWithPlayer.get(topWithPlayer.size() - 1);
+        assertEquals("новичок", last.getNickname());
+        assertEquals(11, last.getRank());
+    }
+
+    @Test
+    void getTopWithPlayerDoesNotDuplicateWhenAlreadyInTop(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("stats.json");
+        WordleServerStatisticLoader loader = new WordleServerStatisticLoader(file.toString(), log);
+
+        loader.recordResult(new GameResult("лидер", 4, false));
+
+        List<PlayerRank> topWithPlayer = loader.getTopWithPlayer(10, "лидер");
+
+        assertEquals(1, topWithPlayer.size());
+    }
 }
